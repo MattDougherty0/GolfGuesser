@@ -2,36 +2,30 @@
 
 A daily golf geography challenge. How well do you know America's golf courses?
 
-## What It Is
+**[Play GolfGuessr](https://golfguessr.com/)**
 
-Each day you get **three rounds**—three aerial satellite images of real courses from across the continental U.S. Your job: name the course, drop a pin on the map where you think it's located, and earn up to **3,000 points**.
+Each day has three rounds built around aerial satellite images of real courses across the continental U.S. Name the course, drop a pin where you think it is, and earn up to 3,000 points.
 
-- **Course name** — Type it in (or skip for pin-only)
-- **Pin location** — Drop a marker on the map
-- **Hints** — Reveal region, architect, tournament info, etc.—but each one costs points
-- **Speed** — Faster guesses score higher
+- **Course name** - Type it in, or skip it and play pin-only
+- **Pin location** - Drop a marker on the map
+- **Hints** - Reveal the region, architect, tournament history, and more at a point cost
+- **Speed** - Faster guesses score higher
 
-New puzzles drop at midnight Eastern. 100 courses across 30 states, from bucket-list icons to hidden gems.
+New puzzles drop at midnight Eastern. The current course set covers 100 courses across 30 states, from bucket-list icons to less obvious local tracks.
 
-## What We Built
+## What is included
 
-- **Daily puzzle system** — 3 rounds per day, 180-day rotating schedule
-- **Interactive map guessing** — Leaflet-based pin drop with distance scoring
-- **Course autocomplete** — Search 100 courses by name
-- **Hint system** — 5 hint types with different point costs
-- **Leaderboard** — Optional sign-in to track scores (Supabase)
-- **Results & reveal** — See how you did, compare your pin to the real location, read course profiles
+- Daily three-round puzzle with a rotating schedule
+- Leaflet-based map guessing and distance scoring
+- Course-name autocomplete
+- Five hint types with different point costs
+- Optional sign-in and leaderboard through Supabase
+- Round results, map reveal, and short course profiles
 
-## Tech Stack
+## Tech
 
-| Layer | Tech |
-|-------|------|
-| Framework | Next.js 16, React 19 |
-| Styling | Tailwind CSS 4 |
-| Maps | Leaflet, React-Leaflet |
-| Backend | Supabase (auth, leaderboard) |
-| Data | Static JSON (courses, schedule) |
-
-## Deploy
-
-Built for [Vercel](https://vercel.com). Connect the repo and deploy.
+- Next.js 16
+- React 19
+- Tailwind CSS 4
+- Leaflet / React-Leaflet
+- Supabase
