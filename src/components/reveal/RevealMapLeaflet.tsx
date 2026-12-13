@@ -31,6 +31,7 @@ function FitBounds({ offline, tileError, courseLat, courseLng, guessLat, guessLn
   const map = useMap();
 
   useEffect(() => {
+    if (offline) map.attributionControl.setPrefix(false);
     const bounds = L.latLngBounds(
       [courseLat, courseLng],
       [guessLat, guessLng]
@@ -95,14 +96,14 @@ export default function RevealMapLeaflet({
 
       {/* Correct course location */}
       <Marker position={[courseLat, courseLng]} icon={correctIcon}>
-        <Tooltip permanent direction={courseLat >= guessLat ? "top" : "bottom"} offset={[0, courseLat >= guessLat ? -10 : 10]} className="reveal-tooltip">
+        <Tooltip permanent direction={courseLat >= guessLat ? "top" : "bottom"} offset={[0, courseLat >= guessLat ? -35 : 6]} className="reveal-tooltip">
           <span title={courseName}>Course</span>
         </Tooltip>
       </Marker>
 
       {/* Player's guess */}
       <Marker position={[guessLat, guessLng]} icon={guessIcon}>
-        <Tooltip permanent direction={courseLat >= guessLat ? "bottom" : "top"} offset={[0, courseLat >= guessLat ? 10 : -10]} className="reveal-tooltip">
+        <Tooltip permanent direction={courseLat >= guessLat ? "bottom" : "top"} offset={[0, courseLat >= guessLat ? 6 : -35]} className="reveal-tooltip">
           Your guess
         </Tooltip>
       </Marker>

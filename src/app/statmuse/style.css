@@ -89,3 +89,17 @@
 .gg-questions small {display:block;color:#9cb4c9;margin-bottom:16px}
 .gg-questions a {display:inline-block;color:var(--color-accent);font-size:14px;font-weight:650;margin-top:14px}
 .gg-questions summary:hover,.gg-questions a:hover {color:#acf0ff}
+.gg .gg-map-title {display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.gg .gg-map-title h2 {margin:0}
+.gg-map-title button {display:flex;align-items:center;gap:7px;color:#75d9ff;font-size:13px;font-weight:650;padding:6px 0}
+.gg .gg-expanded {position:fixed;inset:0;background:#0b1017;padding:16px;z-index:3000;--guess-height:calc(100dvh - 82px)}
+body:has(.gg-expanded) {overflow:hidden}
+.gg .gg-controls .flex-wrap {gap:6px}
+.gg .gg-controls .flex-wrap button {padding:7px 9px}
+.gg .gg-controls .flex-wrap button span {margin-left:4px}
+.gg .gg-map .leaflet-container {cursor:crosshair}
+.gg .gg-map .leaflet-container:active {cursor:grabbing}
+.gg .gg-controls .flex-wrap button:disabled {color:#a8d1e2;background:#132330}
+.gg .gg-controls .space-y-3>.rounded-xl {background:#162533;color:#e1eff9;border-color:#294256}
+.gg .gg-controls .space-y-3>.rounded-xl span {color:#c2d9e7}
+.gg .gg-controls .space-y-3>.rounded-xl span.font-medium {color:#7bdfff}

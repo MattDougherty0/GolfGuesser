@@ -52,6 +52,7 @@ build({
       }));
       builder.onLoad({ filter: /\.tsx$/ }, ({ path }) => {
         let contents = read(path, "utf8");
+        if (path.endsWith("States.tsx")) contents = contents.replace("/terrain.webp", "data:image/webp;base64," + read("public/terrain.webp").toString("base64"));
         if (path.endsWith("ClueImage.tsx")) contents = contents.replace('src={`/${src}`}', 'src={window.aerials[src]}');
         if (path.endsWith("CourseQuestions.tsx")) contents = contents.replace(/<a href=\{\x60\/coursemuse[\s\S]*?<\/a>/, "");
         if (path.endsWith("statmuse/page.tsx")) {

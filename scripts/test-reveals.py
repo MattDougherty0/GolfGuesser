@@ -41,6 +41,19 @@ with sync_playwright() as pw:
             check_width()
         assert not blocked
         assert page.evaluate("localStorage.length") == 0
+        visit("/statmuse")
+        page.get_by_role("button", name="Play today").click()
+        expect(page.locator(".atlas-city").first).to_be_visible()
+        expect(page.locator(".leaflet-image-layer")).to_have_js_property("complete", True)
+        assert page.locator(".leaflet-image-layer").evaluate("e => e.naturalWidth > 0")
+        check_width()
+        page.locator(".leaflet-container").tap(position={"x": 135, "y": 115})
+        page.get_by_role("button", name="Expand map").click()
+        page.locator(".leaflet-control-zoom-in").click()
+        page.get_by_role("button", name="Done").click()
+        expect(page.locator(".course-marker")).to_have_count(1)
+        expect(page.get_by_role("button", name="Lock in guess")).to_be_enabled()
+        assert not blocked
         visit("/play")
         expect(page.get_by_text("U.S. Census Bureau", exact=False).first).to_be_visible()
         assert any("cartocdn" in url for url in blocked)

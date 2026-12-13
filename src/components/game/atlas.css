@@ -1,0 +1,16 @@
+.atlas-city {pointer-events:none!important;display:flex!important;align-items:center;gap:4px;font:600 11px/1 "Inter Variable",sans-serif;color:#f0faf9;text-shadow:0 1px 3px #00131f,0 0 4px #00131f;white-space:nowrap}
+.atlas-city::before {content:"";width:4px;height:4px;border-radius:50%;background:#c8e1de;box-shadow:0 0 0 1px #0e263b;flex:none}
+.atlas-left {flex-direction:row-reverse}
+.course-marker {filter:drop-shadow(0 2px 3px #00101dbb)}
+.gg .leaflet-container {background:#0b1f33!important;font-family:inherit}
+.gg .leaflet-control-attribution,.gg .leaflet-control-attribution a {background:transparent;color:#a0b5c5;font-size:9px;text-shadow:0 1px 3px #06161f}
+.gg .leaflet-control-attribution {background:#071724bd;padding:2px 7px;border-top-left-radius:6px}
+.gg .leaflet-control-zoom {border:1px solid #a8d8ed44;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #07121e55}
+.gg .leaflet-control-zoom a {width:35px;height:35px;line-height:35px;background:#0b1929ec;border-color:#354456;color:#e2f2fb;font:500 21px/35px system-ui}
+.gg .leaflet-control-zoom a:hover {background:#253d53}
+.gg .leaflet-control-zoom a.leaflet-disabled {color:#8394a5}
+.gg .leaflet-control-zoom {margin-bottom:24px}
+.gg .leaflet-tooltip {background:#071523e8;border:none;box-shadow:0 2px 8px #06121f50;color:white;font:600 11px system-ui}
+.gg .leaflet-tooltip::before {display:none}
+.gg .leaflet-container:focus-visible {outline:2px solid #63d7ff;outline-offset:-3px}
+.gg .leaflet-container:focus-visible::after {content:"+";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);color:white;font-size:24px;pointer-events:none;z-index:550}

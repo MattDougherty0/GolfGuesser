@@ -7,15 +7,16 @@ import "leaflet/dist/leaflet.css";
 
 import { States, marker } from "../game/States";
 
-const pinIcon = marker("#008fcf");
+const pinIcon = marker("#36ceff");
 
 interface MapGuessLeafletProps {
   offline?: boolean;
+  expanded?: boolean;
   pin: { lat: number; lng: number } | null;
   onPinChange: (lat: number, lng: number) => void;
 }
 
-function MapClickHandler({ onPinChange }: { onPinChange: (lat: number, lng: number) => void }) {
+function MapClickHandler({ onPinChange, expanded, pin, offline }: MapGuessLeafletProps) {
   const map = useMapEvents({
     click(e) {
       const point = e.latlng.wrap();
@@ -28,6 +29,11 @@ function MapClickHandler({ onPinChange }: { onPinChange: (lat: number, lng: numb
     },
   });
   useEffect(() => {
+    if (expanded) map.scrollWheelZoom.enable();
+    else map.scrollWheelZoom.disable();
+  }, [expanded, map]);
+  useEffect(() => {
+    if (offline) map.attributionControl.setPrefix(false);
     const container = map.getContainer();
     container.setAttribute("aria-label", "Course map. Pan with arrow keys and press Enter to place the pin at the center.");
     let moved = false;
@@ -35,21 +41,27 @@ function MapClickHandler({ onPinChange }: { onPinChange: (lat: number, lng: numb
     map.on("dragstart click keydown", markMoved);
     const fit = () => {
       map.invalidateSize({ animate: false });
-      if (!moved) {
+      if (pin) {
+        map.panTo([pin.lat, pin.lng], { animate: false });
+      } else if (!moved) {
         map.fitBounds([[24, -125], [50, -66]], { padding: [12, 12], animate: false });
       }
     };
-    const observer = new ResizeObserver(fit);
+    let initial = true;
+    const observer = new ResizeObserver(() => {
+      if (!initial || !pin) fit();
+      initial = false;
+    });
     observer.observe(container);
     return () => {
       map.off("dragstart click keydown", markMoved);
       observer.disconnect();
     };
-  }, [map]);
+  }, [map, pin, offline]);
   return null;
 }
 
-export default function MapGuessLeaflet({ pin, onPinChange, offline }: MapGuessLeafletProps) {
+export default function MapGuessLeaflet({ pin, onPinChange, offline, expanded }: MapGuessLeafletProps) {
   const [tileError, setTileError] = useState(false);
   const center: [number, number] = [39.5, -98.5];
 
@@ -77,8 +89,8 @@ export default function MapGuessLeaflet({ pin, onPinChange, offline }: MapGuessL
         url="https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png"
       />}
       <ZoomControl position="bottomright" />
-      <MapClickHandler onPinChange={onPinChange} />
-      {pin && <Marker position={[pin.lat, pin.lng]} icon={pinIcon} />}
+      <MapClickHandler offline={offline} expanded={expanded} pin={pin} onPinChange={onPinChange} />
+      {pin && <Marker position={[pin.lat, pin.lng]} icon={pinIcon} interactive={false} keyboard={false} />}
     </MapContainer>
   );
 }
