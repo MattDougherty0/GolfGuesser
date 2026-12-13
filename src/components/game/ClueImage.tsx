@@ -4,10 +4,11 @@ import { useState } from "react";
 
 interface ClueImageProps {
   src: string;
+  onReady?: () => void;
   alt?: string;
 }
 
-export default function ClueImage({ src, alt = "Aerial view of a golf course" }: ClueImageProps) {
+export default function ClueImage({ src, onReady, alt = "Aerial view of a golf course" }: ClueImageProps) {
   const [hasError, setHasError] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -33,8 +34,8 @@ export default function ClueImage({ src, alt = "Aerial view of a golf course" }:
             <img
               src={`/${src}`}
               alt={alt}
-              onError={() => setHasError(true)}
-              onLoad={() => setLoading(false)}
+              onError={() => { setHasError(true); onReady?.(); }}
+              onLoad={() => { setLoading(false); onReady?.(); }}
               className={`h-full w-full object-cover select-none pointer-events-none transition-opacity duration-300 ${loading ? "opacity-0" : "opacity-100"}`}
               draggable={false}
             />

@@ -20,6 +20,7 @@ export function setLocalPlayerId(id: string): void {
 }
 
 export async function createPlayer(displayName: string): Promise<Player | null> {
+  if (!supabase) return null;
   const { data, error } = await supabase
     .from("players")
     .insert({ display_name: displayName.trim() })
@@ -32,6 +33,7 @@ export async function createPlayer(displayName: string): Promise<Player | null> 
 }
 
 export async function getPlayer(id: string): Promise<Player | null> {
+  if (!supabase) return null;
   const { data, error } = await supabase
     .from("players")
     .select("id, display_name")
@@ -63,6 +65,7 @@ export async function submitDailyScore(params: {
   hintsUsed: number;
   timeSeconds: number;
 }): Promise<{ success: boolean; error?: string }> {
+  if (!supabase) return { success: false, error: "Leaderboard unavailable" };
   const { error } = await supabase.from("daily_scores").insert({
     player_id: params.playerId,
     date: params.date,
@@ -85,6 +88,7 @@ export async function getPlayerScoreForDate(
   playerId: string,
   date: string
 ): Promise<DailyScore | null> {
+  if (!supabase) return null;
   const { data } = await supabase
     .from("daily_scores")
     .select("*")
@@ -118,6 +122,7 @@ export async function getDailyLeaderboard(
   date: string,
   limit = 50
 ): Promise<LeaderboardEntry[]> {
+  if (!supabase) return [];
   const { data } = await supabase
     .from("daily_scores")
     .select("player_id, total_score, players!inner(display_name)")
@@ -138,6 +143,7 @@ export async function getWeeklyLeaderboard(
   dates: string[],
   limit = 50
 ): Promise<LeaderboardEntry[]> {
+  if (!supabase) return [];
   const { data } = await supabase
     .from("daily_scores")
     .select("player_id, total_score, players!inner(display_name)")
@@ -172,6 +178,7 @@ export async function getWeeklyLeaderboard(
 export async function getAllTimeLeaderboard(
   limit = 50
 ): Promise<LeaderboardEntry[]> {
+  if (!supabase) return [];
   const { data } = await supabase
     .from("daily_scores")
     .select("player_id, total_score, players!inner(display_name)");
@@ -211,6 +218,7 @@ export async function submitExploreScore(params: {
   count: ExploreCount;
   totalScore: number;
 }): Promise<{ success: boolean; error?: string }> {
+  if (!supabase) return { success: false, error: "Leaderboard unavailable" };
   const { error } = await supabase.from("explore_scores").insert({
     player_id: params.playerId,
     set_id: params.setId,
@@ -233,6 +241,7 @@ export async function getExploreLeaderboard(
   count: ExploreCount,
   limit = 50
 ): Promise<LeaderboardEntry[]> {
+  if (!supabase) return [];
   const { data } = await supabase
     .from("explore_scores")
     .select("player_id, total_score, players!inner(display_name)")

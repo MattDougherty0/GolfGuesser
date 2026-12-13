@@ -1,19 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { MapContainer, TileLayer, Marker, useMapEvents, ZoomControl } from "react-leaflet";
-import L from "leaflet";
+
 import "leaflet/dist/leaflet.css";
 
-const pinIcon = new L.Icon({
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  shadowSize: [41, 41],
-});
+import { States, marker } from "../game/States";
+
+const pinIcon = marker("#008fcf");
 
 interface MapGuessLeafletProps {
+  offline?: boolean;
   pin: { lat: number; lng: number } | null;
   onPinChange: (lat: number, lng: number) => void;
 }
@@ -27,13 +24,14 @@ function MapClickHandler({ onPinChange }: { onPinChange: (lat: number, lng: numb
   return null;
 }
 
-export default function MapGuessLeaflet({ pin, onPinChange }: MapGuessLeafletProps) {
+export default function MapGuessLeaflet({ pin, onPinChange, offline }: MapGuessLeafletProps) {
+  const [tileError, setTileError] = useState(false);
   const center: [number, number] = [39.5, -98.5];
 
   return (
     <MapContainer
       center={center}
-      zoom={4}
+      zoom={offline ? 3 : 4}
       minZoom={3}
       maxZoom={10}
       zoomControl={false}
@@ -41,12 +39,15 @@ export default function MapGuessLeaflet({ pin, onPinChange }: MapGuessLeafletPro
       scrollWheelZoom={true}
       doubleClickZoom={false}
       touchZoom={true}
-      attributionControl={false}
+      attributionControl
+      style={offline || tileError ? { background: "#101f30" } : undefined}
       className="h-full w-full rounded-xl"
     >
-      <TileLayer
+      {offline || tileError ? <States /> : <TileLayer
+        eventHandlers={{ tileerror: () => setTileError(true) }}
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
         url="https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png"
-      />
+      />}
       <ZoomControl position="bottomright" />
       <MapClickHandler onPinChange={onPinChange} />
       {pin && <Marker position={[pin.lat, pin.lng]} icon={pinIcon} />}

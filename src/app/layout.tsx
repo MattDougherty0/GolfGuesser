@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, DM_Serif_Display } from "next/font/google";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource/dm-serif-display/latin-400.css";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 
@@ -7,17 +8,6 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
 };
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const dmSerif = DM_Serif_Display({
-  variable: "--font-dm-serif",
-  weight: "400",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "GolfGuessr",
@@ -31,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${dmSerif.variable} antialiased`}>
+      <body className="antialiased">
         {children}
         <Analytics />
       </body>

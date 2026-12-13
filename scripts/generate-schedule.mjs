@@ -10,7 +10,6 @@ const courses = JSON.parse(readFileSync(coursesPath, "utf-8"));
 
 const DAYS_ORIGINAL = 180;
 const DAYS_NEW = 60; // Days after original schedule, using only newly added courses
-const ROUNDS_PER_DAY = 3;
 const START_DATE = new Date("2026-03-11T12:00:00-05:00");
 
 const IMAGE_KEY = "aerialMedium";

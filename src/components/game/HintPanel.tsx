@@ -37,7 +37,7 @@ function buildHintConfig(clues: CourseClues): { key: keyof CourseClues; label: s
   );
 
   if (hasRecent) config.push({ ...OPTIONAL_HINTS[0], cost: hasWins ? 45 : 80 });
-  if (hasWins) config.push({ ...OPTIONAL_HINTS[1], cost: 35 });
+  if (hasWins) config.push({ ...OPTIONAL_HINTS[1], cost: hasRecent ? 35 : 80 });
 
   return config;
 }

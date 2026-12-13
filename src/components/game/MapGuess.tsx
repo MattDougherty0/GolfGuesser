@@ -12,15 +12,16 @@ const MapGuessLeaflet = dynamic(() => import("./MapGuessLeaflet"), {
 });
 
 interface MapGuessProps {
+  offline?: boolean;
   pin: { lat: number; lng: number } | null;
   onPinChange: (lat: number, lng: number) => void;
 }
 
-export default function MapGuess({ pin, onPinChange }: MapGuessProps) {
+export default function MapGuess({ pin, onPinChange, offline }: MapGuessProps) {
   return (
     <div className="min-w-0 w-full max-w-full overflow-hidden rounded-xl border border-cream/10 shadow-lg shadow-black/30"
-         style={{ height: "400px" }}>
-      <MapGuessLeaflet pin={pin} onPinChange={onPinChange} />
+         style={{ height: "var(--guess-height, 400px)" }}>
+      <MapGuessLeaflet offline={offline} pin={pin} onPinChange={onPinChange} />
     </div>
   );
 }

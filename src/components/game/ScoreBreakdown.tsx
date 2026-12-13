@@ -19,7 +19,6 @@ function useCountUp(target: number, durationMs = 600): number {
 
   useEffect(() => {
     if (target === 0) {
-      setValue(0);
       return;
     }
     const start = performance.now();
@@ -40,7 +39,7 @@ function useCountUp(target: number, durationMs = 600): number {
     return () => cancelAnimationFrame(raf);
   }, [target, durationMs]);
 
-  return value;
+  return target === 0 ? 0 : value;
 }
 
 function ScoreRow({

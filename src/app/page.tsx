@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { supabase } from "@/lib/supabase";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { isTodayCompleted, getTodayResults } from "@/lib/storage";
+import { getTodayResults } from "@/lib/storage";
 import { getLocalPlayerId, getPlayer, createPlayer, type Player } from "@/lib/db";
 import MainWithSidebar from "@/components/layout/MainWithSidebar";
 import UsernameModal from "@/components/auth/UsernameModal";
@@ -39,36 +41,28 @@ function useMidnightCountdown() {
   return timeLeft;
 }
 
-export default function Home() {
+function Home() {
   const router = useRouter();
-  const [completed, setCompleted] = useState(false);
-  const [todayScore, setTodayScore] = useState(0);
-  const [mounted, setMounted] = useState(false);
+  const [saved] = useState(getTodayResults);
+  const completed = saved?.completed ?? false;
+  const todayScore = saved?.totalScore ?? 0;
   const [player, setPlayer] = useState<Player | null>(null);
-  const [needsUsername, setNeedsUsername] = useState(false);
+  const [needsUsername, setNeedsUsername] = useState(() => !!supabase && !getLocalPlayerId());
   const [showNameModal, setShowNameModal] = useState(false);
   const [pendingDestination, setPendingDestination] = useState<"/play" | "/explore" | null>(null);
 
   const countdown = useMidnightCountdown();
 
   useEffect(() => {
-    setMounted(true);
-    const done = isTodayCompleted();
-    setCompleted(done);
-    if (done) {
-      const results = getTodayResults();
-      setTodayScore(results?.totalScore ?? 0);
-    }
     requestAnimationFrame(() => window.scrollTo(0, 0));
 
+    if (!supabase) return;
     const pid = getLocalPlayerId();
     if (pid) {
       getPlayer(pid).then((p) => {
         if (p) setPlayer(p);
         else setNeedsUsername(true);
       });
-    } else {
-      setNeedsUsername(true);
     }
   }, []);
 
@@ -103,15 +97,13 @@ export default function Home() {
     }
   }
 
-  const today = mounted
-    ? new Date().toLocaleDateString("en-US", {
+  const today = new Date().toLocaleDateString("en-US", {
         timeZone: "America/New_York",
         weekday: "long",
         month: "long",
         day: "numeric",
         year: "numeric",
-      })
-    : "";
+      });
 
   return (
     <MainWithSidebar playerName={player?.display_name}>
@@ -124,11 +116,9 @@ export default function Home() {
             How well do you know America&apos;s golf courses?
           </p>
 
-          {mounted && (
-            <p className="mt-2 text-sm text-cream/40">{today}</p>
-          )}
+          <p className="mt-2 text-sm text-cream/40">{today}</p>
 
-          {mounted && completed ? (
+          {completed ? (
             <div className="mt-8 space-y-4">
               <div>
                 <p className="text-xs uppercase tracking-wider text-cream/40">Today&apos;s Score</p>
@@ -167,7 +157,7 @@ export default function Home() {
                 </p>
               </div>
             </div>
-          ) : mounted ? (
+          ) : (
             <div className="mt-8 flex flex-col items-center gap-3">
               <button
                 type="button"
@@ -184,7 +174,7 @@ export default function Home() {
                 Explore Mode
               </button>
             </div>
-          ) : null}
+          )}
         </div>
       </main>
 
@@ -198,3 +188,5 @@ export default function Home() {
     </MainWithSidebar>
   );
 }
+
+export default dynamic(() => Promise.resolve(Home), { ssr: false });

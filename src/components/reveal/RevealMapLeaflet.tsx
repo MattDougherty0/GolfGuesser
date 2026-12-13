@@ -1,31 +1,17 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MapContainer, TileLayer, Marker, Polyline, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-// Green pin for correct location
-const correctIcon = new L.Icon({
-  iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
+import { States, marker } from "../game/States";
 
-// Red pin for player's guess
-const guessIcon = new L.Icon({
-  iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
+const correctIcon = marker("#18bb73");
+const guessIcon = marker("#f44259");
 
 interface RevealMapLeafletProps {
+  offline?: boolean;
   courseLat: number;
   courseLng: number;
   guessLat: number;
@@ -47,13 +33,14 @@ function FitBounds({ courseLat, courseLng, guessLat, guessLng }: {
       [courseLat, courseLng],
       [guessLat, guessLng]
     );
-    map.fitBounds(bounds, { padding: [80, 80], maxZoom: 8 });
+    map.fitBounds(bounds, { padding: [80, 80], maxZoom: 8, animate: false });
   }, [map, courseLat, courseLng, guessLat, guessLng]);
 
   return null;
 }
 
 export default function RevealMapLeaflet({
+  offline,
   courseLat,
   courseLng,
   guessLat,
@@ -69,6 +56,7 @@ export default function RevealMapLeaflet({
     [courseLat, courseLng, guessLat, guessLng]
   );
 
+  const [tileError, setTileError] = useState(false);
   const midpoint: [number, number] = [
     (courseLat + guessLat) / 2,
     (courseLng + guessLng) / 2,
@@ -80,12 +68,15 @@ export default function RevealMapLeaflet({
       zoom={4}
       scrollWheelZoom={true}
       zoomControl={true}
-      attributionControl={false}
+      attributionControl
+      style={offline || tileError ? { background: "#101f30" } : undefined}
       className="h-full w-full rounded-xl"
     >
-      <TileLayer
+      {offline || tileError ? <States /> : <TileLayer
+        eventHandlers={{ tileerror: () => setTileError(true) }}
+        attribution="Imagery © Esri and contributors"
         url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-      />
+      />}
 
       <FitBounds
         courseLat={courseLat}
@@ -96,14 +87,14 @@ export default function RevealMapLeaflet({
 
       {/* Correct course location */}
       <Marker position={[courseLat, courseLng]} icon={correctIcon}>
-        <Tooltip permanent direction="top" offset={[0, -42]} className="reveal-tooltip">
+        <Tooltip permanent direction="top" offset={[0, -10]} className="reveal-tooltip">
           {courseName}
         </Tooltip>
       </Marker>
 
       {/* Player's guess */}
       <Marker position={[guessLat, guessLng]} icon={guessIcon}>
-        <Tooltip permanent direction="top" offset={[0, -42]} className="reveal-tooltip">
+        <Tooltip permanent direction="top" offset={[0, -10]} className="reveal-tooltip">
           Your guess
         </Tooltip>
       </Marker>
@@ -111,11 +102,11 @@ export default function RevealMapLeaflet({
       {/* Line between the two */}
       <Polyline
         positions={linePositions}
-        pathOptions={{ color: "#C9A84C", weight: 2, dashArray: "6 4", opacity: 0.8 }}
+        pathOptions={{ color: offline ? "#63d7ff" : "#C9A84C", weight: 2, dashArray: "6 4", opacity: 0.8 }}
       />
 
       {/* Distance label at midpoint */}
-      <Marker
+      {!offline && <Marker
         position={midpoint}
         icon={L.divIcon({
           className: "distance-label",
@@ -132,7 +123,7 @@ export default function RevealMapLeaflet({
           iconSize: [0, 0],
           iconAnchor: [0, 0],
         })}
-      />
+      />}
     </MapContainer>
   );
 }

@@ -10,9 +10,9 @@ interface GuessInputProps {
 
 export default function GuessInput({ onChange, disabled = false }: GuessInputProps) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<{ id: string | null; name: string }[]>([]);
+
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+
   const [selectedName, setSelectedName] = useState<string | null>(null);
   const [highlightIndex, setHighlightIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -20,17 +20,7 @@ export default function GuessInput({ onChange, disabled = false }: GuessInputPro
 
   const hasSelection = selectedName !== null;
 
-  useEffect(() => {
-    if (query.length < 3 || hasSelection) {
-      setResults([]);
-      setIsOpen(false);
-      return;
-    }
-    const matches = searchCoursesWithDecoys(query);
-    setResults(matches);
-    setIsOpen(matches.length > 0);
-    setHighlightIndex(-1);
-  }, [query, hasSelection]);
+  const results = hasSelection ? [] : searchCoursesWithDecoys(query);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -44,7 +34,7 @@ export default function GuessInput({ onChange, disabled = false }: GuessInputPro
 
   function handleSelect(id: string | null, name: string) {
     setQuery(name);
-    setSelectedId(id);
+
     setSelectedName(name);
     setIsOpen(false);
     onChange(id, name);
@@ -52,15 +42,17 @@ export default function GuessInput({ onChange, disabled = false }: GuessInputPro
 
   function handleInputChange(value: string) {
     setQuery(value);
+    setIsOpen(true);
+    setHighlightIndex(-1);
     if (hasSelection) {
-      setSelectedId(null);
+
       setSelectedName(null);
     }
     onChange(null, value);
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
-    if (!isOpen) return;
+    if (!isOpen || !results.length) return;
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -81,6 +73,7 @@ export default function GuessInput({ onChange, disabled = false }: GuessInputPro
     <div ref={containerRef} className="relative min-w-0 w-full flex items-center gap-2">
       <input
         ref={inputRef}
+        aria-label="Course name"
         type="text"
         value={query}
         onChange={(e) => handleInputChange(e.target.value)}
@@ -108,7 +101,7 @@ export default function GuessInput({ onChange, disabled = false }: GuessInputPro
         </div>
       )}
 
-      {isOpen && (
+      {isOpen && results.length > 0 && (
         <ul className="absolute top-full left-0 right-0 z-[1000] mt-1 w-full max-h-60 overflow-y-auto rounded-lg border border-cream/15 bg-card shadow-xl">
           {results.map((course, i) => (
             <li key={course.id ?? `decoy-${course.name}`}>

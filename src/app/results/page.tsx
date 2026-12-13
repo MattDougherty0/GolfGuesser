@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { getPlayerState, getTodayResults } from "@/lib/storage";
 import { getTodayDateET } from "@/lib/daily";
 import { getCourseById } from "@/lib/courses";
-import type { PlayerState, TodayResults, RoundResult, Course, GuessResult } from "@/lib/types";
+import type { RoundResult, Course, GuessResult } from "@/lib/types";
 import Header from "@/components/layout/Header";
 import StatsModal from "@/components/layout/StatsModal";
 import RevealCard from "@/components/reveal/RevealCard";
@@ -101,34 +102,24 @@ function useMidnightCountdown() {
   return timeLeft;
 }
 
-export default function ResultsPage() {
+function ResultsPage() {
   const router = useRouter();
-  const [results, setResults] = useState<TodayResults | null>(null);
-  const [stats, setStats] = useState<PlayerState | null>(null);
-  const [courses, setCourses] = useState<(Course | undefined)[]>([]);
+  const [results] = useState(getTodayResults);
+  const [stats] = useState(getPlayerState);
+  const courses = results?.rounds.map(r => getCourseById(r.courseId)) ?? [];
   const [showStats, setShowStats] = useState(false);
   const [revealRoundIndex, setRevealRoundIndex] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
-  const [mounted, setMounted] = useState(false);
+
 
   const countdown = useMidnightCountdown();
 
   useEffect(() => {
-    setMounted(true);
-    const todayResults = getTodayResults();
-    if (!todayResults || !todayResults.completed) {
-      router.replace("/");
-      return;
-    }
-    setResults(todayResults);
-    setStats(getPlayerState());
+    if (!results?.completed) router.replace("/");
+    else window.scrollTo(0, 0);
+  }, [router, results]);
 
-    const roundCourses = todayResults.rounds.map((r) => getCourseById(r.courseId));
-    setCourses(roundCourses);
-    requestAnimationFrame(() => window.scrollTo(0, 0));
-  }, [router]);
-
-  if (!mounted || !results) {
+  if (!results?.completed) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <span className="text-cream/40">Loading results…</span>
@@ -326,3 +317,5 @@ function QuickStat({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+export default dynamic(() => Promise.resolve(ResultsPage), { ssr: false });

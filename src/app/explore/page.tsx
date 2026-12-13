@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect, useCallback } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import MainWithSidebar from "@/components/layout/MainWithSidebar";
@@ -94,16 +94,16 @@ function ExploreSetLeaderboard({
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchLeaderboard = useCallback(async (count: ExploreCount) => {
-    setLoading(true);
-    const data = await getExploreLeaderboard(setId, count);
-    setEntries(data);
-    setLoading(false);
-  }, [setId]);
-
   useEffect(() => {
-    fetchLeaderboard(tab);
-  }, [tab, fetchLeaderboard]);
+    let cancelled = false;
+    const request = getExploreLeaderboard(setId, tab);
+    request.then(data => {
+      if (cancelled) return;
+      setEntries(data);
+      setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [setId, tab]);
 
   const tabLabels: { key: ExploreCount; label: string }[] = [
     { key: "5", label: "5 courses" },
@@ -121,7 +121,7 @@ function ExploreSetLeaderboard({
           <button
             key={key}
             type="button"
-            onClick={() => setTab(key)}
+            onClick={() => { if (key !== tab) { setLoading(true); setTab(key); } }}
             className={`
               flex-1 rounded-full py-1.5 text-xs font-medium transition-all
               ${tab === key

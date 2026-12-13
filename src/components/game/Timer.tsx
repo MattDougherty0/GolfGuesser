@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect } from "react";
 
 interface TimerProps {
   running: boolean;
@@ -9,31 +9,19 @@ interface TimerProps {
 }
 
 export default function Timer({ running, elapsed, onTick }: TimerProps) {
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const startTimeRef = useRef<number | null>(null);
-  const baseElapsedRef = useRef(elapsed);
-
-  const tick = useCallback(() => {
-    if (startTimeRef.current === null) return;
-    const now = Date.now();
-    const secs = baseElapsedRef.current + Math.floor((now - startTimeRef.current) / 1000);
-    onTick(secs);
-  }, [onTick]);
-
   useEffect(() => {
-    if (running) {
-      baseElapsedRef.current = elapsed;
-      startTimeRef.current = Date.now();
-      intervalRef.current = setInterval(tick, 200);
-    } else {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      startTimeRef.current = null;
-    }
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [running, tick, elapsed]);
+    if (!running) return;
+    const start = performance.now();
+    let last = 0;
+    const interval = setInterval(() => {
+      const next = Math.floor((performance.now() - start) / 1000);
+      if (next !== last) {
+        last = next;
+        onTick(next);
+      }
+    }, 100);
+    return () => clearInterval(interval);
+  }, [running, onTick]);
 
   const minutes = Math.floor(elapsed / 60);
   const seconds = elapsed % 60;

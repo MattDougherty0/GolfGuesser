@@ -6,9 +6,9 @@ import { getTodayPuzzle } from "@/lib/daily";
 import { getCourseById } from "@/lib/courses";
 import { getLocalPlayerId, submitExploreScore } from "@/lib/db";
 import { buildExplorePuzzle } from "@/lib/explore";
-import { calculatePinDistance, calculateRoundScore, calculateHintPenalty } from "@/lib/scoring";
+import { calculateSpeedBonus, calculatePinDistance, calculateRoundScore, calculateHintPenalty } from "@/lib/scoring";
 import { getTodayResults, saveRoundResult } from "@/lib/storage";
-import type { Course, DailyPuzzle, GuessResult, PuzzleRound } from "@/lib/types";
+import type { Course, GuessResult, PuzzleRound } from "@/lib/types";
 
 import ClueImage from "@/components/game/ClueImage";
 import HintPanel from "@/components/game/HintPanel";
@@ -40,6 +40,7 @@ type GameAction =
   | { type: "NO_PUZZLE" }
   | { type: "DONE" }
   | { type: "SET_HINTS"; count: number; penalty: number }
+  | { type: "READY" }
   | { type: "TICK"; elapsed: number }
   | { type: "SELECT_COURSE"; id: string; name: string }
   | { type: "SET_PIN"; lat: number; lng: number }
@@ -73,7 +74,7 @@ function reducer(state: GameState, action: GameAction): GameState {
         roundIndex: action.resumeRound,
         guessResults: action.priorResults,
         phase: "guessing",
-        timerRunning: true,
+        timerRunning: false,
         elapsed: 0,
         hintsUsed: 0,
         selectedCourseId: null,
@@ -89,6 +90,9 @@ function reducer(state: GameState, action: GameAction): GameState {
 
     case "SET_HINTS":
       return { ...state, hintsUsed: action.count, hintPenalty: action.penalty };
+
+    case "READY":
+      return { ...state, timerRunning: true };
 
     case "TICK":
       return { ...state, elapsed: action.elapsed };
@@ -114,7 +118,7 @@ function reducer(state: GameState, action: GameAction): GameState {
         phase: "guessing",
         hintsUsed: 0,
         hintPenalty: 0,
-        timerRunning: true,
+        timerRunning: false,
         elapsed: 0,
         selectedCourseId: null,
         selectedCourseName: null,
@@ -180,7 +184,7 @@ function PlayContent() {
       pinLng: r.pinLng ?? 0,
       pinDistance: r.pinDistance,
       hintsUsed: r.hintsUsed,
-      hintPenalty: calculateHintPenalty(r.hintsUsed),
+      hintPenalty: r.hintPenalty ?? calculateHintPenalty(r.hintsUsed),
       timeSeconds: r.timeSeconds,
       score: r.score,
     }));
@@ -212,7 +216,7 @@ function PlayContent() {
   const imageKey = currentRound?.imageKey ?? "aerialMedium";
   const imageSrc = currentCourse?.images[imageKey] ?? "";
 
-  const canSubmit = state.pin !== null;
+  const canSubmit = state.timerRunning && state.pin !== null;
 
   // ── Submit guess ──
   const handleSubmit = useCallback(() => {
@@ -342,7 +346,7 @@ function PlayContent() {
           {/* Points available */}
           <div className="text-center">
             <span className="text-2xl font-bold tabular-nums text-accent">
-              {1000 - state.hintPenalty}
+              {900 + calculateSpeedBonus(state.elapsed) - state.hintPenalty}
             </span>
             <span className="ml-2 text-xs font-medium uppercase tracking-wider text-accent/50">
               pts available
@@ -350,7 +354,7 @@ function PlayContent() {
           </div>
 
           {/* Clue image */}
-          <ClueImage src={imageSrc} />
+          <ClueImage key={state.roundIndex} src={imageSrc} onReady={() => dispatch({ type: "READY" })} />
 
           {/* Hints label + panel */}
           <div className="min-w-0">

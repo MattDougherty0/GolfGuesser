@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import {
   getDailyLeaderboard,
   getWeeklyLeaderboard,
@@ -34,23 +34,17 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(true);
   const playerId = getLocalPlayerId();
 
-  const fetchLeaderboard = useCallback(async (t: Tab) => {
-    setLoading(true);
-    let data: LeaderboardEntry[] = [];
-    if (t === "daily") {
-      data = await getDailyLeaderboard(getTodayDateET());
-    } else if (t === "weekly") {
-      data = await getWeeklyLeaderboard(getWeekDates());
-    } else {
-      data = await getAllTimeLeaderboard();
-    }
-    setEntries(data);
-    setLoading(false);
-  }, []);
-
   useEffect(() => {
-    fetchLeaderboard(tab);
-  }, [tab, fetchLeaderboard]);
+    let cancelled = false;
+    const request = tab === "daily" ? getDailyLeaderboard(getTodayDateET())
+      : tab === "weekly" ? getWeeklyLeaderboard(getWeekDates()) : getAllTimeLeaderboard();
+    request.then(data => {
+      if (cancelled) return;
+      setEntries(data);
+      setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [tab]);
 
   const tabLabels: { key: Tab; label: string }[] = [
     { key: "daily", label: "Today" },
@@ -70,7 +64,7 @@ export default function LeaderboardPage() {
           {tabLabels.map(({ key, label }) => (
             <button
               key={key}
-              onClick={() => setTab(key)}
+              onClick={() => { if (key !== tab) { setLoading(true); setTab(key); } }}
               className={`
                 flex-1 rounded-full py-2 text-xs font-medium transition-all
                 ${tab === key

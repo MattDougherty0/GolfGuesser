@@ -1,0 +1,78 @@
+.gg {
+  --color-cream: #f6faff;
+  --color-primary: #152332;
+  --color-background: #0b1017;
+  --color-card: #172331;
+  --color-accent: #63d7ff;
+  --guess-height: clamp(245px, 32vh, 350px);
+  background: var(--color-background);
+  color: var(--color-cream);
+  min-height: 100dvh;
+  padding-bottom: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.gg-width {width:min(1080px,92%); margin:auto}
+.gg header {border-bottom:1px solid #26303a}
+.gg header div,.gg-title,.gg-progress,.gg-clock {display:flex;align-items:center;gap:16px}
+.gg header div {height:64px;color:#afc0ce;font-size:14px}
+.gg header strong {color:#fff;font-size:24px;letter-spacing:-1.5px;font-weight:900}
+.gg header span {border-left:1px solid #415067;padding-left:16px;color:var(--color-accent);font-weight:700}
+.gg time,.gg-title span {margin-left:auto}
+.gg-title {margin:24px 0}
+.gg h1 {font-size:clamp(28px,4vw,44px);font-weight:850;letter-spacing:-.055em;line-height:1.15}
+.gg-title b,.gg-progress {font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.1em;color:var(--color-accent)}
+.gg-title span {font-weight:750}
+.gg-start {border-radius:24px;background:linear-gradient(90deg,#08131ff5 3%,#0c1b2bdd 33%,transparent 82%),url(/courses/pebble-beach-golf-links/aerial-tight.jpg) center 53%/cover;overflow:hidden}
+.gg-start>div {padding:clamp(28px,6vw,80px);max-width:650px}
+.gg section h2 {font-weight:850;font-size:34px;line-height:1.1;letter-spacing:-.045em}
+.gg .gg-start h2,.gg .gg-end h2 {font-size:clamp(40px,5.1vw,72px);line-height:1.01}
+.gg p {color:#c6d4e2;line-height:1.65;margin:12px 0 24px}
+.gg-start p {max-width:365px;font-size:18px;color:#edf4ff}
+.gg button {cursor:pointer}
+.gg .gg-action {background:var(--color-accent);color:#06121d;border-radius:30px;font-weight:800;padding:14px 28px}
+.gg button:disabled {cursor:default}
+.gg-action:disabled {background:#243443;color:#a4b7c5}
+.gg-action:enabled:hover {background:#a1edff}
+.gg-rules {display:grid;grid-template-columns:repeat(4,1fr);margin-top:32px;gap:16px;color:#c1cdda;font-size:14px}
+.gg-rules div {border-left:2px solid #344555;padding-left:16px}
+.gg-rules strong {display:block;font-size:24px;color:white;letter-spacing:-1px}
+.gg-progress {margin:0 0 20px;gap:8px}
+.gg-progress i {height:4px;border-radius:4px;flex:1;background:#263442}
+.gg-progress i[data-active=true] {background:var(--color-accent)}
+.gg-grid {display:grid;grid-template-columns:1.15fr 1fr;gap:4%;align-items:start}
+.gg-grid>* {min-width:0}
+.gg-photo {position:relative}
+.gg-clock {position:absolute;left:12px;top:12px;padding:7px 14px;background:#07111eee;border-radius:20px;font-size:13px;font-weight:650}
+.gg-clock span:first-child {color:white}
+.gg-clock span+span,.gg-list b {color:var(--color-accent)}
+.gg-controls,.gg-end {display:flex;flex-direction:column;gap:18px}
+.gg-controls h2 {font-weight:700;margin-bottom:8px}
+.gg-controls small {font-weight:500;color:#9bafc1;margin-left:5px}
+.gg-controls .flex-wrap {justify-content:start}
+.gg-controls .flex-wrap button {padding:8px 11px;font-size:12px}
+.gg-controls input::placeholder {color:#94abbe}
+.gg-controls .leaflet-container {isolation:isolate;z-index:0}
+.gg-list div {display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #273340;padding:14px 0}
+.gg-end {max-width:580px;margin:6vh auto;text-align:center}
+.gg-end p {margin:0}
+.gg-end output {white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:780px){
+  .gg-grid,.gg-rules {grid-template-columns:1fr 1fr;gap:18px}
+  .gg-grid {grid-template-columns:1fr}
+  .gg-width {max-width:540px}
+  .gg-title {margin:16px 0;gap:10px}
+  .gg-title b {font-size:9px}
+  .gg header div {height:52px}
+  .gg-start {background-image:linear-gradient(0deg,#091523 4%,#091523bb 52%,transparent 98%),url(/courses/pebble-beach-golf-links/aerial-tight.jpg)}
+  .gg-start>div {padding:155px 22px 24px}
+  .gg-start p {font-size:16px}
+  .gg-rules {font-size:12px;margin-top:20px}
+  .gg-controls {gap:14px}
+  .gg-title:has(span) b {display:none}
+  .gg-progress {margin-bottom:12px}
+}
+
+.gg .gg-controls input,.gg .gg-controls ul,.gg .gg-controls .flex-wrap button {background:#152332;border-color:#34475c}
+.gg .gg-controls input:focus,.gg .gg-controls .flex-wrap button:hover {border-color:#63d7ff}
+.gg .gg-controls button span,.gg .gg-controls .text-accent {color:#63d7ff}
+.gg .gg-photo img {object-fit:contain;background:#142132}

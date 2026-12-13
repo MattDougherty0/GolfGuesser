@@ -12,6 +12,7 @@ const RevealMapLeaflet = dynamic(() => import("./RevealMapLeaflet"), {
 });
 
 interface RevealMapProps {
+  offline?: boolean;
   courseLat: number;
   courseLng: number;
   guessLat: number;
