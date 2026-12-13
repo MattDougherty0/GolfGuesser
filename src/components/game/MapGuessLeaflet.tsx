@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, useMapEvents, ZoomControl } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
@@ -16,11 +16,36 @@ interface MapGuessLeafletProps {
 }
 
 function MapClickHandler({ onPinChange }: { onPinChange: (lat: number, lng: number) => void }) {
-  useMapEvents({
+  const map = useMapEvents({
     click(e) {
-      onPinChange(e.latlng.lat, e.latlng.lng);
+      const point = e.latlng.wrap();
+      onPinChange(point.lat, point.lng);
+    },
+    keydown(e) {
+      if (e.originalEvent.key !== "Enter" || e.originalEvent.target !== map.getContainer()) return;
+      const center = map.getCenter().wrap();
+      onPinChange(center.lat, center.lng);
     },
   });
+  useEffect(() => {
+    const container = map.getContainer();
+    container.setAttribute("aria-label", "Course map. Pan with arrow keys and press Enter to place the pin at the center.");
+    let moved = false;
+    const markMoved = () => { moved = true; };
+    map.on("dragstart click keydown", markMoved);
+    const fit = () => {
+      map.invalidateSize({ animate: false });
+      if (!moved) {
+        map.fitBounds([[24, -125], [50, -66]], { padding: [12, 12], animate: false });
+      }
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(container);
+    return () => {
+      map.off("dragstart click keydown", markMoved);
+      observer.disconnect();
+    };
+  }, [map]);
   return null;
 }
 
@@ -32,11 +57,14 @@ export default function MapGuessLeaflet({ pin, onPinChange, offline }: MapGuessL
     <MapContainer
       center={center}
       zoom={offline ? 3 : 4}
-      minZoom={3}
+      minZoom={2}
+      zoomSnap={0.25}
+      maxBounds={[[5, -165], [70, -30]]}
+      maxBoundsViscosity={1}
       maxZoom={10}
       zoomControl={false}
       dragging={true}
-      scrollWheelZoom={true}
+      scrollWheelZoom={false}
       doubleClickZoom={false}
       touchZoom={true}
       attributionControl

@@ -20,7 +20,9 @@ interface RevealMapLeafletProps {
   courseName: string;
 }
 
-function FitBounds({ courseLat, courseLng, guessLat, guessLng }: {
+function FitBounds({ offline, tileError, courseLat, courseLng, guessLat, guessLng }: {
+  offline?: boolean;
+  tileError: boolean;
   courseLat: number;
   courseLng: number;
   guessLat: number;
@@ -33,8 +35,15 @@ function FitBounds({ courseLat, courseLng, guessLat, guessLng }: {
       [courseLat, courseLng],
       [guessLat, guessLng]
     );
-    map.fitBounds(bounds, { padding: [80, 80], maxZoom: 8, animate: false });
-  }, [map, courseLat, courseLng, guessLat, guessLng]);
+    const fit = () => {
+      map.invalidateSize({ animate: false });
+      map.fitBounds(bounds, { padding: [42, 56], maxZoom: offline || tileError ? 5.5 : 8, animate: false });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map, courseLat, courseLng, guessLat, guessLng, offline, tileError]);
 
   return null;
 }
@@ -57,16 +66,13 @@ export default function RevealMapLeaflet({
   );
 
   const [tileError, setTileError] = useState(false);
-  const midpoint: [number, number] = [
-    (courseLat + guessLat) / 2,
-    (courseLng + guessLng) / 2,
-  ];
 
   return (
     <MapContainer
       center={[39.5, -98.5]}
       zoom={4}
-      scrollWheelZoom={true}
+      scrollWheelZoom={false}
+      zoomSnap={0.25}
       zoomControl={true}
       attributionControl
       style={offline || tileError ? { background: "#101f30" } : undefined}
@@ -79,6 +85,8 @@ export default function RevealMapLeaflet({
       />}
 
       <FitBounds
+        offline={offline}
+        tileError={tileError}
         courseLat={courseLat}
         courseLng={courseLng}
         guessLat={guessLat}
@@ -87,14 +95,14 @@ export default function RevealMapLeaflet({
 
       {/* Correct course location */}
       <Marker position={[courseLat, courseLng]} icon={correctIcon}>
-        <Tooltip permanent direction="top" offset={[0, -10]} className="reveal-tooltip">
-          {courseName}
+        <Tooltip permanent direction={courseLat >= guessLat ? "top" : "bottom"} offset={[0, courseLat >= guessLat ? -10 : 10]} className="reveal-tooltip">
+          <span title={courseName}>Course</span>
         </Tooltip>
       </Marker>
 
       {/* Player's guess */}
       <Marker position={[guessLat, guessLng]} icon={guessIcon}>
-        <Tooltip permanent direction="top" offset={[0, -10]} className="reveal-tooltip">
+        <Tooltip permanent direction={courseLat >= guessLat ? "bottom" : "top"} offset={[0, courseLat >= guessLat ? 10 : -10]} className="reveal-tooltip">
           Your guess
         </Tooltip>
       </Marker>
@@ -105,25 +113,11 @@ export default function RevealMapLeaflet({
         pathOptions={{ color: offline ? "#63d7ff" : "#C9A84C", weight: 2, dashArray: "6 4", opacity: 0.8 }}
       />
 
-      {/* Distance label at midpoint */}
-      {!offline && <Marker
-        position={midpoint}
-        icon={L.divIcon({
-          className: "distance-label",
-          html: `<span style="
-            background: rgba(13,31,23,0.85);
-            color: #C9A84C;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
-            border: 1px solid rgba(201,168,76,0.3);
-          ">${Math.round(distanceMiles)} miles</span>`,
-          iconSize: [0, 0],
-          iconAnchor: [0, 0],
-        })}
-      />}
+      <div className="leaflet-bottom leaflet-left" style={{ zIndex: 450 }}>
+        <span className="leaflet-control rounded bg-black/80 px-2 py-1 text-xs text-white">
+          {Math.round(distanceMiles)} mi
+        </span>
+      </div>
     </MapContainer>
   );
 }

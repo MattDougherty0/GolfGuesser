@@ -6,6 +6,7 @@ import { getTodayPuzzle } from "@/lib/daily";
 import { getCourseById } from "@/lib/courses";
 import type { DailyPuzzle, GuessResult } from "@/lib/types";
 import GolfRound from "@/components/game/GolfRound";
+import CourseQuestions from "@/components/reveal/CourseQuestions";
 import RevealMap from "@/components/reveal/RevealMap";
 import { calculatePinScore, calculateSpeedBonus, calculateHintBonus } from "@/lib/scoring";
 import "./style.css";
@@ -111,7 +112,7 @@ function Preview() {
             <button className="gg-action" onClick={() => { setPhase(results.length === 3 ? "end" : "play"); window.scrollTo(0, 0); }}>
               {results.length === 3 ? "See scorecard" : "Next round →"}
             </button>
-            <p>{course.clues.didYouKnow}</p>
+            <CourseQuestions course={course} />
           </div>
         </section>}
         {phase === "end" && <section className="gg-end">

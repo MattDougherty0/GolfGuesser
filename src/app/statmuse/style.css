@@ -76,3 +76,16 @@
 .gg .gg-controls input:focus,.gg .gg-controls .flex-wrap button:hover {border-color:#63d7ff}
 .gg .gg-controls button span,.gg .gg-controls .text-accent {color:#63d7ff}
 .gg .gg-photo img {object-fit:contain;background:#142132}
+.gg-venues {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px}
+.gg-venues button {padding:10px 15px;border-radius:24px;background:#182836;font-weight:650;font-size:14px}
+.gg-venues button[aria-pressed=true] {background:var(--color-accent);color:#071523}
+.gg-questions h3 {font-size:19px;font-weight:760;letter-spacing:-.025em;margin:0 0 12px}
+.gg-questions details {border-top:1px solid #2d4354;padding:0 2px}
+.gg-questions summary {cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;font-size:15px;font-weight:600}
+.gg-questions summary::-webkit-details-marker {display:none}
+.gg-questions summary:after {content:"+";font-size:22px;color:var(--color-accent)}
+.gg-questions details[open] summary:after {content:"−"}
+.gg-questions p {margin:0 0 10px}
+.gg-questions small {display:block;color:#9cb4c9;margin-bottom:16px}
+.gg-questions a {display:inline-block;color:var(--color-accent);font-size:14px;font-weight:650;margin-top:14px}
+.gg-questions summary:hover,.gg-questions a:hover {color:#acf0ff}

@@ -13,3 +13,5 @@ Built with Next.js, React, Leaflet, and Supabase.
 ## StatMuse preview
 
 Run `npm ci` and `npm run dev`, then visit [/statmuse](http://localhost:3000/statmuse). See the [audit and V2 handoff](docs/GolfGuessr-V2.md) for scope and verification.
+
+Start with the [handoff](docs/Work-Handoff.md), [course reveal spec](docs/Course-Reveal-Spec.md) or [offline demo](docs/GolfGuessr-Reveals.html).

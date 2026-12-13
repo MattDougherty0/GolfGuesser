@@ -332,7 +332,7 @@ export const ANSWER_CARDS: AnswerCard[] = [
     shape: "player_at_venue",
     title: "Tiger Woods at Augusta National",
     lines: [
-      "Tiger Woods has multiple Masters wins at Augusta National — including the record 12-stroke victory in 1997 and the 2019 Masters (listed in the Media Guide’s Masters winners list).",
+      "Tiger Woods won by 12 strokes in 1997. He returned to win his fifth Masters in 2019.",
     ],
     sourceLabel: "PGA TOUR Media Guide",
     scope: "Masters Tournament winners",
@@ -344,11 +344,11 @@ export const ANSWER_CARDS: AnswerCard[] = [
     shape: "player_at_venue",
     title: "Rory McIlroy at Pinehurst No. 2",
     lines: [
-      "Rory McIlroy won the 2014 U.S. Open at Pinehurst No. 2 (among notable performances at the venue).",
+      "Rory McIlroy finished second at Pinehurst No. 2 in the 2024 U.S. Open. His 275 was one shot behind Bryson DeChambeau.",
     ],
     sourceLabel: "USGA / historical results",
-    scope: "2014 U.S. Open",
-    primarySourceUrl: "https://www.usopen.com/",
+    scope: "2024 U.S. Open",
+    primarySourceUrl: "https://www.usga.org/content/usga/home-page/media/online-media-center/usga-records/u-s--open-results--1895-to-present.html",
     courseId: "pinehurst-no-2",
   },
 ];
